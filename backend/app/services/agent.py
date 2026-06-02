@@ -72,15 +72,45 @@ TOOLS: list[dict[str, Any]] = [
     {
         "name": "get_monthly_summary",
         "description": (
-            "Total income, spending, and net for one calendar month. "
-            "Returns month, total_spend, total_income, net, transaction_count. "
-            "Good for 'how am I doing this month?' questions."
+            "Rich monthly summary powered by the finance engine — same numbers shown "
+            "on the dashboard. Returns total_spend, total_income, net, "
+            "transaction_count, vs_prior_month delta/pct, top categories, and per-budget "
+            "statuses (limit, spent, pct_used, status). "
+            "Good for 'how am I doing this month?' or budget questions."
         ),
         "input_schema": {
             "type": "object",
             "properties": {
                 "month": {"type": "string", "description": "YYYY-MM format. Defaults to current month."},
             },
+            "required": [],
+        },
+    },
+    {
+        "name": "get_goal_statuses",
+        "description": (
+            "Return computed progress for all active savings goals. "
+            "Each goal shows: name, target, saved, remaining, pct, deadline, "
+            "weeks_left, required_weekly, on_track. "
+            "Good for 'am I on track with my goals?' questions."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+        },
+    },
+    {
+        "name": "get_recurring_charges",
+        "description": (
+            "Return proposed recurring/subscription charges detected from transaction history "
+            "(Netflix, Spotify, phone bill, etc.). "
+            "Each item has merchant, typical_amount, cadence_label, confidence, sample_count. "
+            "Good for 'what subscriptions do I have?' questions."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {},
             "required": [],
         },
     },

@@ -9,8 +9,9 @@ GET  /insights/forecast                -> ForecastOut           (engine + AI nar
 
 from __future__ import annotations
 
+import json
 import uuid
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 from typing import Any
 
@@ -19,12 +20,18 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import get_settings
 from app.db.session import get_session
 from app.models.budget import Budget
+from app.models.goal import Goal, GoalContribution
 from app.models.transaction import Transaction
 from app.services import finance_engine
+from app.services.llm_client import get_llm_client
 
 router = APIRouter(tags=["reports"])
+
+_FORECAST_MODEL = "claude-haiku-4-5-20251001"  # fast + cheap for narration
+_FORECAST_MAX_TOKENS = 600
 
 
 # ---------------------------------------------------------------------------
@@ -215,11 +222,149 @@ async def forecast(
 ) -> ForecastOut:
     """Return an AI-narrated financial forecast grounded in engine output.
 
-    Pipeline (Track E implements):
-    1. Compute BudgetStatus + GoalStatus for the user via finance_engine.
-    2. Pass the computed numbers to Claude (not the raw transactions).
-    3. Model returns a short, student-framed explanation + risk flags.
-    4. Return both the raw numbers and the narrative so the UI can show
-       the source of truth alongside the explanation.
+    Pipeline:
+    1. Fetch transactions (last 60 days), active budgets, and active goals.
+    2. Compute BudgetStatus + GoalStatus + MonthlyReport via finance_engine.
+    3. Pass the computed numbers (never raw transactions) to Claude.
+    4. Model returns a student-framed narrative + risk_flags in JSON.
+    5. Return both numbers and narrative so the UI can show the source.
+
+    The model never calculates — it only interprets pre-computed figures.
     """
-    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Track E: implement forecast narration")
+    settings = get_settings()
+    # Verify at least one LLM provider is configured
+    has_anthropic = bool(settings.anthropic_api_key.get_secret_value())
+    has_azure = bool(settings.azure_foundry_api_key.get_secret_value())
+    if not has_anthropic and not has_azure:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="No LLM provider configured. Set ANTHROPIC_API_KEY or AZURE_FOUNDRY_API_KEY.",
+        )
+
+    today = date.today()
+    cutoff = (today - timedelta(days=62)).isoformat()  # 2 months for delta
+
+    # --- Fetch ---
+    txn_result = await db.execute(
+        select(Transaction).where(
+            Transaction.user_id == user_id,
+            Transaction.date >= cutoff,
+        )
+    )
+    transactions = txn_result.scalars().all()
+
+    budget_result = await db.execute(
+        select(Budget).where(Budget.user_id == user_id, Budget.active == True)  # noqa: E712
+    )
+    budgets = budget_result.scalars().all()
+
+    goal_result = await db.execute(
+        select(Goal).where(Goal.user_id == user_id, Goal.status == "active")
+    )
+    goals = goal_result.scalars().all()
+
+    # --- Compute via engine ---
+    report = finance_engine.build_monthly_report(transactions, budgets, today)
+
+    goal_statuses = []
+    for goal in goals:
+        contrib_result = await db.execute(
+            select(GoalContribution).where(GoalContribution.goal_id == goal.id)
+        )
+        contributions = contrib_result.scalars().all()
+        goal_statuses.append(
+            finance_engine.compute_goal_status(goal, contributions, today)
+        )
+
+    # --- Build the numbers dict (what the model will receive) ---
+    numbers: dict[str, Any] = {
+        "period": report.period,
+        "total_spent": float(report.total_spent),
+        "vs_prior_month": {
+            "delta": float(report.vs_prior_month["delta"]),
+            "pct": float(report.vs_prior_month["pct"]),
+        },
+        "top_categories": {
+            k: float(v)
+            for k, v in list(report.totals_by_category.items())[:6]
+        },
+        "budgets": [
+            {
+                "category": bs.category,
+                "limit": float(bs.limit),
+                "spent": float(bs.spent),
+                "pct_used": float(bs.pct_used),
+                "projected_end_of_period": float(bs.projected_end_of_period),
+                "status": bs.status,
+            }
+            for bs in report.budgets
+        ],
+        "goals": [
+            {
+                "name": gs.name,
+                "target": float(gs.target),
+                "saved": float(gs.saved),
+                "pct": float(gs.pct),
+                "on_track": gs.on_track,
+                "weeks_left": gs.weeks_left,
+                "required_weekly": float(gs.required_weekly) if gs.required_weekly else None,
+            }
+            for gs in goal_statuses
+        ],
+    }
+
+    # --- Ask the LLM to narrate (model never calculates — only interprets) ---
+    system_prompt = (
+        "You are a personal finance assistant for a college student. "
+        "You have received pre-computed financial figures from a deterministic engine. "
+        "Your job is to write a concise, honest, student-friendly interpretation. "
+        "Rules: (1) Do NOT recalculate or change any numbers — use only what is given. "
+        "(2) Be direct and specific. (3) Use casual but professional tone. "
+        "(4) Respond ONLY with valid JSON containing exactly two keys: "
+        '"narrative" (2-3 sentences) and '
+        '"risk_flags" (array of short warning strings, empty array if none).'
+    )
+    user_prompt = (
+        f"Here are the pre-computed figures for the user's finances:\n"
+        f"{json.dumps(numbers, indent=2)}\n\n"
+        "Write the forecast JSON now."
+    )
+
+    llm = get_llm_client(settings)
+    response = await llm.create_message(
+        model=_FORECAST_MODEL,
+        max_tokens=_FORECAST_MAX_TOKENS,
+        system=system_prompt,
+        messages=[{"role": "user", "content": user_prompt}],
+        tools=[],
+    )
+
+    # Extract text from response (works for both Anthropic SDK objects and dicts)
+    raw_text = ""
+    if hasattr(response, "content"):
+        for block in response.content:
+            if hasattr(block, "text"):
+                raw_text += block.text
+    elif isinstance(response, dict):
+        for block in response.get("content", []):
+            if block.get("type") == "text":
+                raw_text += block.get("text", "")
+
+    # Parse the model's JSON response (with graceful fallback)
+    narrative = raw_text.strip()
+    risk_flags: list[str] = []
+    try:
+        # Strip markdown code fences if the model added them
+        cleaned = raw_text.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
+        parsed = json.loads(cleaned)
+        narrative = parsed.get("narrative", raw_text)
+        risk_flags = parsed.get("risk_flags", [])
+    except (json.JSONDecodeError, AttributeError):
+        pass  # narrative already set to raw_text above
+
+    return ForecastOut(
+        period=report.period,
+        numbers=numbers,
+        narrative=narrative,
+        risk_flags=risk_flags,
+    )
