@@ -19,6 +19,7 @@ from sqlalchemy import text
 from app.api import agent as agent_router
 from app.api import budgets as budgets_router
 from app.api import goals as goals_router
+from app.api import internal as internal_router
 from app.api import onboarding as onboarding_router
 from app.api import plaid as plaid_router
 from app.api import reports as reports_router
@@ -72,6 +73,7 @@ app.include_router(budgets_router.router)
 app.include_router(goals_router.router)
 app.include_router(reports_router.router)
 app.include_router(onboarding_router.router)
+app.include_router(internal_router.router)  # Phase 5 — nudge agent endpoints
 
 
 @app.get("/health")

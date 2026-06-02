@@ -83,6 +83,12 @@ class Settings(BaseSettings):
     azure_foundry_api_key: SecretStr = SecretStr("")
     azure_foundry_deployment: str = ""         # the Claude model deployment name
 
+    # --- Resend (Phase 5 — weekly nudge emails) ---
+    resend_api_key: SecretStr = SecretStr("")
+    # Sender address. Resend's shared onboarding@resend.dev works without
+    # domain verification (dev/test only). Use a verified domain in prod.
+    nudge_from_email: str = "onboarding@resend.dev"
+
 
 @lru_cache
 def get_settings() -> Settings:
