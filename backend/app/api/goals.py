@@ -213,7 +213,8 @@ async def update_goal(
         goal.name = payload.name
     if payload.target_amount is not None:
         goal.target_amount = payload.target_amount
-    if payload.deadline is not None:
+    # Allow explicitly setting deadline to None (clearing it) vs omitting it
+    if "deadline" in payload.model_fields_set:
         goal.deadline = payload.deadline
     if payload.status is not None:
         goal.status = payload.status

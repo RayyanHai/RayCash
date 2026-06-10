@@ -133,8 +133,15 @@ async def monthly_report(
     )
     budgets = budget_result.scalars().all()
 
+    # For historical periods use the last day of that period as reference so
+    # compute_budget_status sees the correct period boundaries (not today's month).
+    import calendar as _cal
+    ref_year, ref_month = int(period[:4]), int(period[5:7])
+    last_day_of_period = _cal.monthrange(ref_year, ref_month)[1]
+    ref_date = date(ref_year, ref_month, last_day_of_period) if period != today.strftime("%Y-%m") else today
+
     try:
-        report = finance_engine.build_monthly_report(transactions, budgets, today, period)
+        report = finance_engine.build_monthly_report(transactions, budgets, ref_date, period)
 
         # Convert BudgetStatus dataclasses -> BudgetStatusOut Pydantic models
         budgets_out = [
@@ -286,7 +293,7 @@ async def forecast(
         },
         "top_categories": {
             k: float(v)
-            for k, v in list(report.totals_by_category.items())[:6]
+            for k, v in sorted(report.totals_by_category.items(), key=lambda x: x[1], reverse=True)[:6]
         },
         "budgets": [
             {

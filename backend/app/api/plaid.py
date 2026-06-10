@@ -183,12 +183,10 @@ async def create_item(
 
 @router.get("/items", response_model=list[ItemOut])
 async def list_items(
-    user_id: uuid.UUID | None = None,
+    user_id: uuid.UUID,
     db: AsyncSession = Depends(get_session),
 ) -> list[ItemOut]:
-    query = select(Item).order_by(Item.created_at)
-    if user_id is not None:
-        query = query.where(Item.user_id == user_id)
+    query = select(Item).where(Item.user_id == user_id).order_by(Item.created_at)
     result = await db.execute(query)
     items = result.scalars().all()
     return [
@@ -210,7 +208,8 @@ class SyncResponse(BaseModel):
 
 @router.post("/items/{item_id}/sync", response_model=SyncResponse)
 async def sync_item(
-    item_id: str,
+    item_id: uuid.UUID,
+    user_id: uuid.UUID,
     db: AsyncSession = Depends(get_session),
 ) -> SyncResponse:
     """Sync transactions for an Item via Plaid.
@@ -219,7 +218,10 @@ async def sync_item(
     inserts them idempotently (by plaid_transaction_id), and updates the
     cursor for the next call.
     """
-    item = await db.get(Item, item_id)
+    result = await db.execute(
+        select(Item).where(Item.id == item_id, Item.user_id == user_id)
+    )
+    item = result.scalar_one_or_none()
     if item is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Item not found."
@@ -236,7 +238,7 @@ async def sync_item(
         ) from e
 
     # Insert transactions.
-    count = await transactions_service.sync_item_transactions(db, item_id, txn_data)
+    count = await transactions_service.sync_item_transactions(db, str(item.id), txn_data)
 
     # Log the sync (before updating cursor, so we log the OLD cursor state).
     log.info(

@@ -3,6 +3,7 @@
 Handles the idempotent insert of transactions from Plaid's sync response.
 """
 
+import uuid
 from decimal import Decimal
 
 from sqlalchemy import select
@@ -32,8 +33,8 @@ async def sync_item_transactions(
     idempotent by plaid_transaction_id (unique constraint), so duplicate
     syncs don't cause re-inserts.
     """
-    # Get the Item to extract user_id.
-    item = await session.get(Item, item_id)
+    # Get the Item to extract user_id. Item PK is UUID; convert from str.
+    item = await session.get(Item, uuid.UUID(item_id) if isinstance(item_id, str) else item_id)
     if not item:
         raise ValueError(f"Item {item_id} not found.")
 

@@ -2,10 +2,19 @@
 
 import asyncio
 import logging
+import os
+import sys
 
 import azure.functions as func
 
 log = logging.getLogger(__name__)
+
+# Ensure the backend package (app.*) is importable.  Azure Functions runs with
+# its own working directory, so we resolve the sibling backend/ folder relative
+# to this file and prepend it to sys.path.
+_backend_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "backend"))
+if _backend_path not in sys.path:
+    sys.path.insert(0, _backend_path)
 
 app = func.FunctionApp()
 

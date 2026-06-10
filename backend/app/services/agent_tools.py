@@ -164,7 +164,7 @@ async def get_monthly_summary(
         },
         "top_categories": {
             k: round(float(v), 2)
-            for k, v in list(report.totals_by_category.items())[:8]
+            for k, v in sorted(report.totals_by_category.items(), key=lambda x: x[1], reverse=True)[:8]
         },
         "budgets": [
             {
@@ -184,14 +184,14 @@ async def get_goal_statuses(
     session: AsyncSession,
     user_id: UUID,
 ) -> list[dict[str, Any]]:
-    """Return computed status for all active goals.
+    """Return computed status for all non-archived goals (active + achieved).
 
     Powered by finance_engine.compute_goal_status — same numbers as the
     Goals tab in the dashboard.
     """
     today = _date.today()
     goal_result = await session.execute(
-        select(Goal).where(Goal.user_id == user_id, Goal.status == "active")
+        select(Goal).where(Goal.user_id == user_id, Goal.status != "archived")
     )
     goals = goal_result.scalars().all()
 

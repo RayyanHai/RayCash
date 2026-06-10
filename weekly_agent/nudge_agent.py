@@ -28,10 +28,11 @@ import json
 import logging
 import os
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 import httpx
+from anthropic import NOT_GIVEN
 
 log = logging.getLogger(__name__)
 
@@ -100,11 +101,14 @@ async def fetch_user_data(
     goals:   list[dict] = goals_resp.json()
     report:  dict       = report_resp.json()
 
-    today = datetime.now(tz=timezone.utc).date().isoformat()
+    today = datetime.now(tz=timezone.utc).date()
+    # Compute the coming Sunday (days_until_sunday=0 when today is already Sunday)
+    days_until_sunday = (6 - today.weekday()) % 7
+    week_ending = (today + timedelta(days=days_until_sunday)).isoformat()
 
     return {
         "user_id": user_id,
-        "week_ending": today,
+        "week_ending": week_ending,
         "period": report.get("period"),
         "total_spent_this_period": report.get("total_spent", 0),
         "vs_prior_month": report.get("vs_prior_month", {}),
@@ -154,7 +158,7 @@ async def generate_nudge(
         max_tokens=512,
         system=_NUDGE_SYSTEM,
         messages=[{"role": "user", "content": user_message}],
-        tools=[],
+        tools=NOT_GIVEN,
     )
 
     # Extract text — works for both Anthropic SDK objects and raw dicts (Azure path).
