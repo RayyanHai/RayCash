@@ -44,14 +44,16 @@ class Transaction(Base, TimestampMixin):
         index=True,
     )
 
-    item_id: Mapped[uuid.UUID] = mapped_column(
+    # Null for manually-entered transactions (no Plaid account behind them).
+    item_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True),
         ForeignKey("items.id", ondelete="CASCADE"),
-        nullable=False,
+        nullable=True,
         index=True,
     )
 
-    # Plaid's stable identifier for this transaction.
+    # Plaid's stable identifier. For manual entries we synthesize a
+    # "manual_<uuid>" value so the unique/idempotency invariant still holds.
     plaid_transaction_id: Mapped[str] = mapped_column(
         String(100), unique=True, nullable=False, index=True
     )
