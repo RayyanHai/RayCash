@@ -1,0 +1,93 @@
+@import url('https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Hanken Grotesk", "Inter", sans-serif;
+  --font-display: "Manrope", sans-serif;
+
+  /* Custom Color Palette from design tokens */
+  --color-tertiary-fixed-dim: #ffb68b;
+  --color-on-primary: #ffffff;
+  --color-error-container: #ffdad6;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-high: #e8e8ea;
+  --color-surface-variant: #e2e2e5;
+  --color-primary-fixed-dim: #c1c1ff;
+  --color-tertiary-container: #b75600;
+  --color-on-error: #ffffff;
+  --color-on-secondary-fixed: #001e2b;
+  --color-on-surface-variant: #464555;
+  --color-secondary-fixed-dim: #75d1ff;
+  --color-on-secondary-container: #004b65;
+  --color-inverse-primary: #c1c1ff;
+  --color-surface-container: #eeeef0;
+  --color-on-background: #1a1c1e;
+  --color-tertiary: #914300;
+  --color-on-secondary-fixed-variant: #004d67;
+  --color-on-secondary: #ffffff;
+  --color-surface-container-highest: #e2e2e5;
+  --color-inverse-surface: #2f3133;
+  --color-secondary: #006688;
+  --color-inverse-on-surface: #f0f0f3;
+  --color-background: #f9f9fc;
+  --color-on-tertiary-container: #fff6f3;
+  --color-on-primary-fixed: #07006c;
+  --color-surface-dim: #dadadc;
+  --color-surface: #f9f9fc;
+  --color-on-tertiary-fixed-variant: #753400;
+  --color-primary: #4343d5;
+  --color-on-error-container: #93000a;
+  --color-primary-fixed: #e1e0ff;
+  --color-on-tertiary-fixed: #321200;
+  --color-on-tertiary: #ffffff;
+  --color-on-primary-container: #faf7ff;
+  --color-primary-container: #5d5fef;
+  --color-outline-variant: #c7c4d7;
+  --color-secondary-container: #00c1fd;
+  --color-tertiary-fixed: #ffdbc8;
+  --color-error: #ba1a1a;
+  --color-on-primary-fixed-variant: #2e2bc2;
+  --color-surface-tint: #4849da;
+  --color-surface-container-low: #f3f3f6;
+  --color-surface-bright: #f9f9fc;
+  --color-outline: #767586;
+  --color-on-surface: #1a1c1e;
+  --color-secondary-fixed: #c2e8ff;
+}
+
+/* Base style overrides */
+body {
+  background-color: var(--color-background);
+  color: var(--color-on-background);
+  font-family: var(--font-sans);
+}
+
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  vertical-align: middle;
+}
+
+.material-fill {
+  font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(226, 232, 240, 0.8);
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #c7c4d7;
+  border-radius: 10px;
+}
