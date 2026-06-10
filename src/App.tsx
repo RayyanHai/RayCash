@@ -208,7 +208,7 @@ export default function App() {
     setLoadError("");
     try {
       const items = await api.getItems(identity.userId);
-      await Promise.all(items.map((it) => api.syncItem(it.id)));
+      await Promise.all(items.map((it) => api.syncItem(it.id, identity.userId)));
       await refresh();
     } catch (err: any) {
       setLoadError(err?.message || "Could not sync transactions.");

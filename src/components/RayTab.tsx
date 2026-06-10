@@ -141,7 +141,7 @@ Here is my question: ${questionText}`;
                 </span>
               </h4>
               <p className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider leading-none">
-                Jordan's Personal Smart Assistant
+                {profile.fullName.split(" ")[0]}'s Personal Smart Assistant
               </p>
             </div>
           </div>
@@ -174,7 +174,7 @@ Here is my question: ${questionText}`;
                 ) : (
                   <img
                     src={profile.avatar || avatarFor(profile.fullName)}
-                    alt="Jordan"
+                    alt={profile.fullName}
                     referrerPolicy="no-referrer"
                     className="w-8 h-8 rounded-xl object-cover shadow-3xs border border-outline-variant/10 flex-shrink-0"
                   />
@@ -606,7 +606,7 @@ Here is my question: ${questionText}`;
                     </span>
                     <p className="leading-tight">
                       {isOverLimit
-                        ? `This purchase exceeds Jordan's ${purchaseCategory} allowance cap by $${Math.abs(bRemainingAfter).toFixed(2)}. This limits flexibility.`
+                        ? `This purchase exceeds your ${purchaseCategory} allowance cap by $${Math.abs(bRemainingAfter).toFixed(2)}. This limits flexibility.`
                         : `Comfortably safe! You will retain a healthy surplus of $${bRemainingAfter.toFixed(2)} inside your ${purchaseCategory} limit.`}
                     </p>
                   </div>
@@ -619,7 +619,7 @@ Here is my question: ${questionText}`;
                       💡 Discuss Alternatives with Ray
                     </p>
                     <p className="text-[11px] text-zinc-500 leading-normal">
-                      Initiate a Chat session with Jordan's financial coach to analyze trade-offs. Select below to ask:
+                      Initiate a Chat session with your AI coach to analyze trade-offs. Select below to ask:
                     </p>
                   </div>
 

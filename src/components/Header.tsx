@@ -160,7 +160,7 @@ export default function Header({ profile, currentTab, onSearchChange, searchTerm
                     setShowNotifications(false);
                     onJumpToTab("settings");
                   }}
-                  className="font-semibold text-[10px] text-on-surface-surface hover:text-primary transition-all cursor-pointer"
+                  className="font-semibold text-[10px] text-on-surface-variant hover:text-primary transition-all cursor-pointer"
                 >
                   Manage alert configurations
                 </button>

@@ -130,15 +130,18 @@ export function exchangePublicToken(publicToken: string, userId: string): Promis
   return request<BItem>("/plaid/items", jsonInit("POST", { public_token: publicToken, user_id: userId }));
 }
 
-export function syncItem(itemId: string): Promise<{ transactions_synced: number; new_cursor: string }> {
-  return request(`/plaid/items/${itemId}/sync`, { method: "POST" });
+export function syncItem(
+  itemId: string,
+  userId: string,
+): Promise<{ transactions_synced: number; new_cursor: string }> {
+  return request(`/plaid/items/${itemId}/sync?user_id=${userId}`, { method: "POST" });
 }
 
 /** Connect the mock sandbox bank end-to-end and sync its transactions. */
 export async function connectMockBankAndSync(userId: string): Promise<{ item: BItem; synced: number }> {
   const publicToken = await getMockPublicToken();
   const item = await exchangePublicToken(publicToken, userId);
-  const { transactions_synced } = await syncItem(item.id);
+  const { transactions_synced } = await syncItem(item.id, userId);
   return { item, synced: transactions_synced };
 }
 

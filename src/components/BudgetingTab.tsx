@@ -38,7 +38,7 @@ export default function BudgetingTab({ budgets, onUpdateBudgetLimit, onAddBudget
 
   const handleCreateBudget = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newLimit.trim() || isNaN(parseFloat(newLimit)) || !selectedCategory) return;
+    if (!newLimit.trim() || isNaN(parseFloat(newLimit)) || parseFloat(newLimit) <= 0 || !selectedCategory) return;
 
     // Check if category is already tracked
     const exists = budgets.find(b => b.category.toLowerCase() === selectedCategory.toLowerCase());
@@ -93,7 +93,7 @@ export default function BudgetingTab({ budgets, onUpdateBudgetLimit, onAddBudget
 
   const totalAllocated = budgets.reduce((sum, b) => sum + b.limit, 0);
   const totalSpent = budgets.reduce((sum, b) => sum + b.spent, 0);
-  const progressPercent = Math.min(Math.round((totalSpent / totalAllocated) * 100), 100);
+  const progressPercent = totalAllocated > 0 ? Math.min(Math.round((totalSpent / totalAllocated) * 100), 100) : 0;
 
   return (
     <div className="space-y-6">
