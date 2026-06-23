@@ -7,7 +7,6 @@ import BudgetingTab from "./components/BudgetingTab";
 import ReportsTab from "./components/ReportsTab";
 import RayTab from "./components/RayTab";
 import SettingsTab from "./components/SettingsTab";
-import LoginGate from "./components/LoginGate";
 
 import {
   UserProfile,
@@ -23,7 +22,7 @@ import { INITIAL_PROFILE, INITIAL_RAY_CONFIG, INITIAL_NOTIFICATION_PREFS } from 
 
 import * as api from "./lib/api";
 import { adaptTransaction, adaptBudget, adaptItem, deriveCategories } from "./lib/adapters";
-import { getStoredIdentity, clearIdentity, type Identity } from "./lib/identity";
+import { getStoredIdentity, saveIdentity, clearIdentity, type Identity } from "./lib/identity";
 
 const GREETING: ChatMessage = {
   id: "greet",
@@ -36,6 +35,8 @@ Ask me anything: "How much did I spend this month?", "Am I on track with my budg
 
 export default function App() {
   const [identity, setIdentity] = useState<Identity | null>(() => getStoredIdentity());
+  const [authError, setAuthError] = useState("");
+  const [authRetry, setAuthRetry] = useState(0);
 
   const [currentTab, setCurrentTab] = useState("dashboard");
   const [searchTerm, setSearchTerm] = useState("");
@@ -92,13 +93,37 @@ export default function App() {
   );
   useEffect(() => localStorage.setItem("ray_chats", JSON.stringify(chatMessages)), [chatMessages]);
 
-  // Seed profile name/email from identity (cosmetic profile fields stay local)
+  // Login is skipped (personal single-user tool): auto-provision the user via
+  // the backend's upsert-by-email endpoint instead of showing a login screen.
+  useEffect(() => {
+    if (identity) return;
+    let cancelled = false;
+    // NOTE: must be a syntactically valid address — the backend rejects
+    // reserved TLDs like ".local". Override via VITE_DEFAULT_EMAIL.
+    const email = import.meta.env.VITE_DEFAULT_EMAIL || "me@raycash.app";
+    const name = import.meta.env.VITE_DEFAULT_NAME || "Rayyan";
+    setAuthError("");
+    (async () => {
+      try {
+        const user = await api.createOrGetUser(email, name);
+        if (!cancelled) setIdentity(saveIdentity(user));
+      } catch (err: any) {
+        if (!cancelled) {
+          setAuthError(err?.message || "Could not reach the RayCash backend. Is it running on :8000?");
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [identity, authRetry]);
+
+  // Seed profile name from identity (personal profile fields stay local)
   useEffect(() => {
     if (identity) {
       setProfile((p) => ({
         ...p,
         fullName: identity.displayName || p.fullName,
-        email: identity.email || p.email,
       }));
     }
   }, [identity]);
@@ -318,8 +343,34 @@ export default function App() {
 
   // ---- Render --------------------------------------------------------------
 
+  // No login screen — we're either provisioning the single user or the backend
+  // is unreachable. Show a minimal status instead of a form.
   if (!identity) {
-    return <LoginGate onAuth={setIdentity} />;
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center p-4">
+        <div className="glass-card rounded-3xl p-8 text-center max-w-sm w-full">
+          {authError ? (
+            <>
+              <h2 className="font-display font-extrabold text-on-background text-lg mb-2">
+                Can't reach RayCash
+              </h2>
+              <p className="text-xs text-on-surface-variant mb-5 leading-relaxed">{authError}</p>
+              <button
+                onClick={() => {
+                  setAuthError("");
+                  setAuthRetry((n) => n + 1);
+                }}
+                className="bg-primary text-white font-bold py-3 px-5 rounded-2xl text-xs hover:brightness-105 active:scale-98 transition-all cursor-pointer"
+              >
+                Retry
+              </button>
+            </>
+          ) : (
+            <p className="text-xs font-semibold text-on-surface-variant">Loading your workspace…</p>
+          )}
+        </div>
+      </div>
+    );
   }
 
   return (

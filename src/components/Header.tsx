@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { UserProfile, Budget } from "../types";
-import { avatarFor } from "../lib/adapters";
 
 interface HeaderProps {
   profile: UserProfile;
@@ -169,23 +168,14 @@ export default function Header({ profile, currentTab, onSearchChange, searchTerm
           )}
         </div>
 
-        {/* Student Profile User Summary */}
-        <div 
+        {/* Profile User Summary */}
+        <div
           onClick={() => onJumpToTab("settings")}
           className="flex items-center gap-3 pl-2.5 pb-0.5 cursor-pointer hover:bg-surface-container-low p-1.5 rounded-2xl transition-all"
         >
-          <img
-            src={profile.avatar || avatarFor(profile.fullName)}
-            alt={profile.fullName}
-            referrerPolicy="no-referrer"
-            className="w-10 h-10 rounded-2xl object-cover shadow-sm bg-neutral-200 border border-outline-variant/15"
-          />
           <div className="text-left hidden sm:block">
             <span className="text-xs font-bold text-on-background leading-none block">
               {profile.fullName}
-            </span>
-            <span className="text-[9.5px] font-semibold text-on-surface-variant font-mono">
-              {profile.studentId}
             </span>
           </div>
         </div>

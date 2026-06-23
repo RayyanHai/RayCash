@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { ChatMessage, Transaction, Budget, UserProfile } from "../types";
-import { prettyCategory, avatarFor } from "../lib/adapters";
+import { prettyCategory } from "../lib/adapters";
 
 interface RayTabProps {
   messages: ChatMessage[];
@@ -172,12 +172,9 @@ Here is my question: ${questionText}`;
                     <span className="material-symbols-outlined text-[16px]">smart_toy</span>
                   </div>
                 ) : (
-                  <img
-                    src={profile.avatar || avatarFor(profile.fullName)}
-                    alt={profile.fullName}
-                    referrerPolicy="no-referrer"
-                    className="w-8 h-8 rounded-xl object-cover shadow-3xs border border-outline-variant/10 flex-shrink-0"
-                  />
+                  <div className="w-8 h-8 rounded-xl bg-primary/10 flex items-center justify-center text-primary border border-outline-variant/10 shadow-3xs flex-shrink-0">
+                    <span className="material-symbols-outlined text-[16px]">person</span>
+                  </div>
                 )}
 
                 <div className="space-y-3">

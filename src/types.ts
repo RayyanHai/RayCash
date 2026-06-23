@@ -22,10 +22,9 @@ export interface Budget {
 
 export interface UserProfile {
   fullName: string;
-  email: string;
-  studentId: string;
-  gradYear: string;
-  avatar: string;
+  housingStatus: string;
+  employment: string;
+  monthlyIncome: string;
 }
 
 export interface ConnectedAccount {

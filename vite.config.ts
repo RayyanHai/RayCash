@@ -15,4 +15,9 @@ export default defineConfig({
     port: 3000,
     strictPort: true,
   },
+  preview: {
+    // Keep `vite preview` on 3000 too so it stays within the CORS allowlist.
+    port: 3000,
+    strictPort: true,
+  },
 });

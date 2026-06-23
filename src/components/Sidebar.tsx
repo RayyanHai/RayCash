@@ -78,20 +78,6 @@ export default function Sidebar({ currentTab, setCurrentTab, onLogout }: Sidebar
             <span className="material-symbols-outlined text-[20px] text-error">logout</span>
             <span className="text-sm font-semibold">Reset Data</span>
           </button>
-
-          <div className="mt-4 p-4 bg-primary rounded-2xl shadow-lg relative overflow-hidden group">
-            <div className="absolute -right-8 -top-8 w-20 h-20 bg-white/10 rounded-full blur-xl transition-all group-hover:scale-125 duration-500"></div>
-            <p className="text-white font-bold text-sm mb-1">Get Premium</p>
-            <p className="text-white/80 text-[11px] leading-tight mb-3">
-              Unlock personalized multi-bank AI forecasting.
-            </p>
-            <button 
-              onClick={() => setCurrentTab("settings")}
-              className="w-full bg-white text-primary font-bold py-2 rounded-xl text-xs hover:brightness-105 active:scale-95 transition-all shadow-sm cursor-pointer"
-            >
-              Upgrade
-            </button>
-          </div>
         </div>
       </aside>
 

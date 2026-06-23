@@ -35,25 +35,6 @@ export function iconForCategory(category: string | null | undefined): string {
   return "category";
 }
 
-/** Dependency-free initials avatar (inline SVG data URI) from a display name.
- *  Used when a user hasn't set a custom avatar — no third-party image calls. */
-export function avatarFor(name: string | null | undefined): string {
-  const initials =
-    (name || "")
-      .trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((w) => w[0]?.toUpperCase() || "")
-      .join("") || "?";
-  const svg =
-    `<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'>` +
-    `<rect width='80' height='80' rx='20' fill='#4343d5'/>` +
-    `<text x='50%' y='50%' dy='.35em' text-anchor='middle' ` +
-    `font-family='Manrope, sans-serif' font-size='32' font-weight='700' fill='#ffffff'>${initials}</text>` +
-    `</svg>`;
-  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
-}
-
 /** Deterministic color pick so a given category always looks the same. */
 function paletteFor(category: string): { color: string; bgColor: string } {
   let hash = 0;

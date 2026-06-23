@@ -32,9 +32,9 @@ export default function SettingsTab({
 }: SettingsTabProps) {
   // Temporary forms state
   const [fullName, setFullName] = useState(profile.fullName);
-  const [email, setEmail] = useState(profile.email);
-  const [gradYear, setGradYear] = useState(profile.gradYear);
-  const [studentId, setStudentId] = useState(profile.studentId);
+  const [housingStatus, setHousingStatus] = useState(profile.housingStatus || "");
+  const [employment, setEmployment] = useState(profile.employment || "");
+  const [monthlyIncome, setMonthlyIncome] = useState(profile.monthlyIncome || "");
   const [isSaved, setIsSaved] = useState(false);
 
   const handleSaveProfile = (e: React.FormEvent) => {
@@ -42,9 +42,9 @@ export default function SettingsTab({
     setProfile({
       ...profile,
       fullName,
-      email,
-      gradYear,
-      studentId
+      housingStatus,
+      employment,
+      monthlyIncome
     });
     setIsSaved(true);
     setTimeout(() => setIsSaved(false), 3000);
@@ -57,7 +57,7 @@ export default function SettingsTab({
       {isSaved && (
         <div className="bg-emerald-500 text-white font-sans font-bold text-xs p-3.5 rounded-2xl flex items-center gap-2.5 animate-in fade-in slide-in-from-top-3 duration-200">
           <span className="material-symbols-outlined text-[18px]">check_circle</span>
-          <span>Your university financial profile has been synchronized successfully!</span>
+          <span>Your profile has been saved successfully!</span>
         </div>
       )}
 
@@ -67,11 +67,11 @@ export default function SettingsTab({
         <div className="glass-card rounded-3xl p-6 shadow-sm space-y-4">
           <div className="flex items-center gap-3.5 border-b border-outline-variant/15 pb-4">
             <div className="w-10 h-10 bg-indigo-50 rounded-xl flex items-center justify-center text-primary">
-              <span className="material-symbols-outlined text-[22px] material-fill">badge</span>
+              <span className="material-symbols-outlined text-[22px] material-fill">person</span>
             </div>
             <div>
-              <h4 className="font-display font-extrabold text-on-background text-[15px]">Student Profile Info</h4>
-              <p className="text-[11px] text-zinc-400 font-semibold uppercase">RayCash Core Identity Ledger</p>
+              <h4 className="font-display font-extrabold text-on-background text-[15px]">Your Profile</h4>
+              <p className="text-[11px] text-zinc-400 font-semibold uppercase">Personal context Ray can use</p>
             </div>
           </div>
 
@@ -82,7 +82,6 @@ export default function SettingsTab({
               </label>
               <input
                 type="text"
-                required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 className="w-full bg-surface-container border border-outline-variant/20 rounded-2xl p-2.5 text-xs text-on-background focus:outline-none"
@@ -91,41 +90,49 @@ export default function SettingsTab({
 
             <div>
               <label className="text-[10.5px] font-bold text-on-surface-variant uppercase tracking-wider block mb-1">
-                School Email
+                Housing Status
               </label>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full bg-surface-container border border-outline-variant/20 rounded-2xl p-2.5 text-xs text-on-background focus:outline-none"
+              <select
+                value={housingStatus}
+                onChange={(e) => setHousingStatus(e.target.value)}
+                className="w-full bg-surface-container border border-outline-variant/20 rounded-2xl p-2.5 text-xs text-on-background focus:outline-none cursor-pointer"
+              >
+                <option value="">Select…</option>
+                <option value="On-campus dorm">On-campus dorm</option>
+                <option value="Off-campus apartment">Off-campus apartment</option>
+                <option value="Living with family">Living with family</option>
+                <option value="Renting a house">Renting a house</option>
+                <option value="Own home">Own home</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="text-[10.5px] font-bold text-on-surface-variant uppercase tracking-wider block mb-1">
+                Job / Employment
+              </label>
+              <textarea
+                rows={2}
+                value={employment}
+                onChange={(e) => setEmployment(e.target.value)}
+                placeholder="e.g. Part-time barista, ~15 hrs/wk — or describe your situation in a sentence for Ray"
+                className="w-full bg-surface-container border border-outline-variant/20 rounded-2xl p-2.5 text-xs text-on-background focus:outline-none resize-none placeholder:text-zinc-400"
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="text-[10.5px] font-bold text-on-surface-variant uppercase tracking-wider block mb-1">
-                  Education ID
-                </label>
+            <div>
+              <label className="text-[10.5px] font-bold text-on-surface-variant uppercase tracking-wider block mb-1">
+                Monthly Income
+              </label>
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-zinc-400 font-semibold">$</span>
                 <input
                   type="text"
-                  required
-                  value={studentId}
-                  onChange={(e) => setStudentId(e.target.value)}
-                  className="w-full bg-surface-container border border-outline-variant/20 rounded-2xl p-2.5 text-xs text-on-background focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="text-[10.5px] font-bold text-on-surface-variant uppercase tracking-wider block mb-1">
-                  Grad Class
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={gradYear}
-                  onChange={(e) => setGradYear(e.target.value)}
-                  className="w-full bg-surface-container border border-outline-variant/20 rounded-2xl p-2.5 text-xs text-on-background focus:outline-none"
+                  inputMode="decimal"
+                  value={monthlyIncome}
+                  onChange={(e) => setMonthlyIncome(e.target.value)}
+                  placeholder="0"
+                  className="w-full bg-surface-container border border-outline-variant/20 rounded-2xl p-2.5 pl-7 text-xs text-on-background focus:outline-none placeholder:text-zinc-400"
                 />
               </div>
             </div>
@@ -134,7 +141,7 @@ export default function SettingsTab({
               type="submit"
               className="w-full bg-primary text-white font-sans font-bold py-3 rounded-2xl text-xs hover:brightness-105 active:scale-98 transition-all cursor-pointer shadow-sm"
             >
-              Update Profile Records
+              Save Profile
             </button>
           </form>
         </div>
