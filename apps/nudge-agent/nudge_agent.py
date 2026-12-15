@@ -12,10 +12,10 @@ Pipeline (per eligible user):
 8. POST /internal/nudge-log            → persist for evals
 
 Running locally:
-    cd backend
-    uv run python ../weekly_agent/nudge_agent.py --user-id <uuid>
-    uv run python ../weekly_agent/nudge_agent.py --all           # all eligible users
-    uv run python ../weekly_agent/nudge_agent.py --all --dry-run  # skip email + log
+    cd apps/api
+    uv run python ../nudge-agent/nudge_agent.py --user-id <uuid>
+    uv run python ../nudge-agent/nudge_agent.py --all           # all eligible users
+    uv run python ../nudge-agent/nudge_agent.py --all --dry-run  # skip email + log
 
 Azure Functions timer trigger: nudge_agent_func.py calls run_nudge_pipeline().
 """
@@ -378,7 +378,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     # Ensure the backend package is importable when running from the repo root.
-    backend_path = os.path.join(os.path.dirname(__file__), "..", "backend")
+    backend_path = os.path.join(os.path.dirname(__file__), "..", "api")
     if backend_path not in sys.path:
         sys.path.insert(0, os.path.abspath(backend_path))
 

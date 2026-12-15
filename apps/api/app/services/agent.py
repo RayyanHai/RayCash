@@ -145,7 +145,7 @@ async def run_agent_stream(
     if settings.llm_provider == "anthropic":
         api_key = settings.anthropic_api_key.get_secret_value()
         if not api_key:
-            yield _sse({"type": "error", "message": "ANTHROPIC_API_KEY is not set. Add it to backend/.env."})
+            yield _sse({"type": "error", "message": "ANTHROPIC_API_KEY is not set. Add it to apps/api/.env."})
             yield _sse({"type": "done"})
             return
 

@@ -1,12 +1,12 @@
 # RayCash — Frontend
 
 React + Vite single-page app for RayCash, wired to the FastAPI backend in
-`../backend` (Plaid + the Anthropic finance agent).
+`../api` (Plaid + the Anthropic finance agent).
 
 ## Run locally
 
 **Prerequisites:** the backend running on `http://localhost:8000`
-(see `../backend/SETUP.md`).
+(see `../api/SETUP.md`).
 
 ```bash
 npm install

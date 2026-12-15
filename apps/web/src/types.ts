@@ -41,10 +41,6 @@ export interface RayConfig {
   proactiveAdvice: boolean;
   tone: 'Savvy Peer' | 'Formal Guide' | 'Strict Coach';
   autoRoundups: boolean;
-  selectedProvider?: 'gemini' | 'claude' | 'openai';
-  geminiApiKey?: string;
-  claudeApiKey?: string;
-  openaiApiKey?: string;
 }
 
 export interface NotificationPreferences {

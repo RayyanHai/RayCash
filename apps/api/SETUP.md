@@ -23,7 +23,7 @@ If `docker ps` errors, Docker Desktop isn't running — open the app.
 
 ## Step 1: Start Postgres in Docker
 
-From `backend/`:
+From `apps/api/`:
 
 ```bash
 docker compose up -d

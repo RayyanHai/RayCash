@@ -27,11 +27,11 @@ Use `structlog` for all application logging, with:
 
 - Every log call uses the structlog style. The codebase doesn't sprinkle `logger.info(f"...")` calls.
 - The redactor adds a small amount of overhead per log call (iterating event_dict keys). Negligible.
-- The list of sensitive field names lives in `backend/app/core/logging.py` and has to be updated when new sensitive concepts enter the codebase. This is a recurring maintenance cost, but it's the right place to centralize the policy.
+- The list of sensitive field names lives in `apps/api/app/core/logging.py` and has to be updated when new sensitive concepts enter the codebase. This is a recurring maintenance cost, but it's the right place to centralize the policy.
 - JSON logs in production are not human-friendly without a tool (`jq`, log aggregator). Acceptable cost.
 
 ## Notes
 
-- Implementation lives in `backend/app/core/logging.py`.
-- Redactor is tested in `backend/tests/test_logging.py`.
-- Audit log entries (separate from application logs) are written through `backend/app/services/audit.py`, which similarly never accepts the raw secret as a metadata value.
+- Implementation lives in `apps/api/app/core/logging.py`.
+- Redactor is tested in `apps/api/tests/test_logging.py`.
+- Audit log entries (separate from application logs) are written through `apps/api/app/services/audit.py`, which similarly never accepts the raw secret as a metadata value.

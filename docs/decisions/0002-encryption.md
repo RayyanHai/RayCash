@@ -30,6 +30,6 @@ Application-layer field-level encryption using Fernet (from the `cryptography` l
 
 ## Notes
 
-- The custom column type is implemented as a `TypeDecorator` in `backend/app/db/types.py`.
-- Encryption layer is tested in `backend/tests/test_encryption.py`, including the rotation behavior.
+- The custom column type is implemented as a `TypeDecorator` in `apps/api/app/db/types.py`.
+- Encryption layer is tested in `apps/api/tests/test_encryption.py`, including the rotation behavior.
 - Audit log entries record decryption events but never include the decrypted value.

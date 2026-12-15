@@ -7,7 +7,7 @@ This README is for me, the developer. The user-facing project README lives at th
 ## Layout
 
 ```
-backend/
+apps/api/
 ├── alembic/             # database migrations
 │   ├── env.py
 │   ├── script.py.mako

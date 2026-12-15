@@ -10,9 +10,9 @@ import azure.functions as func
 log = logging.getLogger(__name__)
 
 # Ensure the backend package (app.*) is importable.  Azure Functions runs with
-# its own working directory, so we resolve the sibling backend/ folder relative
+# its own working directory, so we resolve the sibling api/ folder relative
 # to this file and prepend it to sys.path.
-_backend_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "backend"))
+_backend_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "api"))
 if _backend_path not in sys.path:
     sys.path.insert(0, _backend_path)
 
@@ -29,6 +29,6 @@ def weekly_nudge(myTimer: func.TimerRequest) -> None:
     if myTimer.past_due:
         log.warning("weekly_nudge: timer is past due — running anyway")
 
-    from weekly_agent.nudge_agent import run_nudge_pipeline
+    from nudge_agent import run_nudge_pipeline
 
     asyncio.run(run_nudge_pipeline())
