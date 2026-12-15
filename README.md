@@ -18,6 +18,10 @@ A personal finance dashboard with an AI agent ("Ray") that answers questions abo
 
 The agent never does math itself. Each tool (`get_transactions`, `get_recurring_charges`, `forecast_cashflow`, ...) queries Postgres and runs the numbers through `apps/api/app/services/finance_engine.py`, the same code the dashboard uses, so chat answers and dashboard numbers always agree. Claude decides which tools to call and explains the results. See [`docs/agent.md`](docs/agent.md).
 
+## Try it without a backend
+
+The frontend has a demo mode that serves sample data for a made-up college student from the browser, with a scripted version of Ray that shows the same tool calls. Any production build without `VITE_API_URL` (like the Vercel preview) uses it automatically. Locally: `cd apps/web && VITE_DEMO_MODE=true npm run dev`. The data layer lives in [`apps/web/src/lib/demo.ts`](apps/web/src/lib/demo.ts).
+
 ## Run it locally
 
 ```bash

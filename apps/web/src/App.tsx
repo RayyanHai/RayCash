@@ -398,6 +398,13 @@ export default function App() {
         />
 
         <main className="p-6 flex-1">
+          {api.DEMO_MODE && (
+            <div className="mb-4 rounded-2xl bg-primary/5 border border-primary/15 px-4 py-2.5 text-xs text-on-surface-variant">
+              <span className="font-bold text-primary">Demo mode.</span> You're looking at sample data for a
+              made-up college student, and Ray's answers are scripted. Run the backend locally for the live
+              Claude agent.
+            </div>
+          )}
           {loadError && (
             <div className="mb-4 bg-rose-50 border border-rose-100 text-rose-600 text-xs font-semibold p-3.5 rounded-2xl flex items-center gap-2">
               <span className="material-symbols-outlined text-[18px]">error</span>
