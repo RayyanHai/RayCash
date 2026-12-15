@@ -1,8 +1,54 @@
+# Environment
+.env
+.env.local
+.env.*.local
+*.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+.uv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Node / Next.js
 node_modules/
-build/
-dist/
-coverage/
+.next/
+out/
+.vercel/
+*.tsbuildinfo
+.pnpm-store/
+
+# Editor
+.vscode/
+.idea/
+*.swp
 .DS_Store
+
+# Logs
 *.log
-.env*
-!.env.example
+logs/
+
+# Secrets safety net (in case anything escapes)
+*.pem
+*.key
+secrets/
+
+# Build artifacts
+dist/
+build/
+
+# Local DB
+*.db
+*.sqlite
+*.sqlite3
+
+coverage/

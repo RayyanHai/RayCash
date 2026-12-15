@@ -5,9 +5,23 @@
  * camelCase types (src/types.ts); src/lib/adapters.ts maps between them.
  */
 
+import { demoAgentChat, demoRequest } from "./demo";
+
 export const API_BASE = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
 
+/**
+ * Demo mode serves sample data from the browser (src/lib/demo.ts) instead of
+ * calling the backend. It is on when VITE_DEMO_MODE=true, or for any
+ * production build that was not given a VITE_API_URL (e.g. a Vercel preview).
+ */
+export const DEMO_MODE =
+  import.meta.env.VITE_DEMO_MODE === "true" || (import.meta.env.PROD && !import.meta.env.VITE_API_URL);
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  if (DEMO_MODE) {
+    const body = typeof init?.body === "string" ? JSON.parse(init.body) : undefined;
+    return demoRequest<T>(init?.method ?? "GET", path, body);
+  }
   const res = await fetch(`${API_BASE}${path}`, init);
   if (!res.ok) {
     const body = await res.text().catch(() => res.statusText);
@@ -239,6 +253,7 @@ export async function streamAgentChat(
   onEvent: (ev: AgentEvent) => void,
   signal?: AbortSignal,
 ): Promise<void> {
+  if (DEMO_MODE) return demoAgentChat(message, history, onEvent, signal);
   const res = await fetch(`${API_BASE}/agent/chat`, {
     ...jsonInit("POST", { user_id: userId, message, history }),
     signal,
