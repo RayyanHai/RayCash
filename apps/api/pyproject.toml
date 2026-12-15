@@ -1,0 +1,60 @@
+[project]
+name = "raycash-backend"
+version = "0.1.0"
+description = "raycash backend — Plaid integration, transaction storage, AI agent."
+requires-python = ">=3.12"
+dependencies = [
+    # Web framework
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    # Database
+    "sqlalchemy[asyncio]>=2.0.36",
+    "asyncpg>=0.30.0",          # async driver for app runtime
+    "psycopg[binary]>=3.2.0",   # sync driver, used by Alembic
+    "alembic>=1.14.0",
+    # Settings + validation
+    "pydantic>=2.10.0",
+    "pydantic-settings>=2.6.0",
+    # Security
+    "cryptography>=44.0.0",
+    # Logging
+    "structlog>=24.4.0",
+    # Plaid (banking)
+    "plaid-python>=20.0.0",
+    "email-validator>=2.0",
+    # JWT verification (Plaid webhook signature)
+    "pyjwt>=2.9.0",
+    # AI agent
+    "anthropic>=0.40.0",
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.8.0",
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "httpx>=0.28.0",            # for FastAPI TestClient
+    "detect-secrets>=1.5.0",
+    "pre-commit>=4.0.0",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+# E, W, F: pycodestyle + pyflakes basics
+# I:       import sorting
+# B:       bugbear (catches real bugs)
+# UP:      pyupgrade (modernizes syntax)
+# S:       flake8-bandit (security checks — keep on for this project)
+select = ["E", "W", "F", "I", "B", "UP", "S"]
+ignore = []
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106"]  # asserts + hardcoded test secrets OK in tests
+"alembic/versions/**" = ["E501"]       # auto-generated migrations can have long lines
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]

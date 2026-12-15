@@ -1,0 +1,2 @@
+# Placeholder so the empty `versions/` directory survives in git.
+# Alembic-generated migration files will land in this folder.

@@ -1,0 +1,31 @@
+# Local development infrastructure.
+#
+# Usage:
+#   docker compose up -d        # start Postgres in the background
+#   docker compose down         # stop it (data persists)
+#   docker compose down -v      # stop and DELETE all data (careful)
+#   docker compose logs -f db   # tail Postgres logs
+#
+# The DB is exposed on localhost:5432 so your app can connect to it
+# normally without going through Docker.
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: raycash_db
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: localdev_password_change_me
+      POSTGRES_DB: raycash
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d raycash"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgdata:
