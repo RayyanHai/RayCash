@@ -1,1 +1,0 @@
-DELETE ME — leftover from setup. Run `rm _tmp_devlog_seed.md`.
